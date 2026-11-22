@@ -9,6 +9,14 @@ export default function Labs() {
       <a id="wd-github" href="https://github.com/cdittrich0816/webdev-client">
         GitHub repository
       </a>
+      <br />
+      <a id="wd-server-github" href="https://github.com/cdittrich0816/webdev-server">
+        Node server GitHub repository
+      </a>
+      <br />
+      <a id="wd-server-url" href={process.env.NEXT_PUBLIC_HTTP_SERVER}>
+        Node server (Render)
+      </a>
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
@@ -25,7 +33,9 @@ export default function Labs() {
           </Link>
         </li>
         <li>
-          <Link href="/labs/lab5">Lab 5</Link>
+          <Link href="/labs/lab5" id="wd-lab5-link">
+            Lab 5
+          </Link>
         </li>
         <li>
           <Link href="/" id="wd-kambaz-link">

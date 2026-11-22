@@ -3,8 +3,13 @@ import { BsPlus } from "react-icons/bs";
 import { IoEllipsisVertical } from "react-icons/io5";
 import { useModulesStore } from "../../../store/modulesStore";
 
-export default function ModuleControlButtons({ moduleId }: { moduleId: string }) {
-  const deleteModule = useModulesStore((state) => state.deleteModule);
+export default function ModuleControlButtons({
+  moduleId,
+  onRemoveModule,
+}: {
+  moduleId: string;
+  onRemoveModule: (moduleId: string) => void;
+}) {
   const editModule = useModulesStore((state) => state.editModule);
   return (
     <div className="flex items-center gap-2">
@@ -15,7 +20,7 @@ export default function ModuleControlButtons({ moduleId }: { moduleId: string })
       />
       <FaTrash
         className="cursor-pointer text-red-600"
-        onClick={() => deleteModule(moduleId)}
+        onClick={() => onRemoveModule(moduleId)}
         title="Delete module"
       />
       <FaCheckCircle className="text-green-600" />
