@@ -3,34 +3,43 @@
 import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
 import { emptyCourse, useCoursesStore, type Course } from "../store/coursesStore";
+import { useAccountContext } from "../account/AccountContext";
 import * as client from "../courses/client";
 
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
   const setCourses = useCoursesStore((state) => state.setCourses);
-  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const [course, setCourse] = useState<Course>(emptyCourse);
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+  const { currentUser } = useAccountContext();
+
+  const reload = async () => {
+    setCourses(await client.fetchAllCourses());
+    if (!currentUser) {
+      setEnrolledIds([]);
+      return;
+    }
+    const mine: Course[] = await client.findMyCourses();
+    setEnrolledIds(mine.map((item) => item._id));
+  };
 
   useEffect(() => {
-    const load = async () => {
-      setCourses(await client.fetchAllCourses());
-    };
-    load();
-  }, [setCourses]);
+    reload();
+  }, [currentUser]);
 
   const onAddCourse = async () => {
-    const newCourse = await client.createCourse(course);
-    addCourse(newCourse);
+    await client.createCourse(course);
+    await reload();
   };
+
+  const onUpdateCourse = async () => {
+    await client.updateCourse(course);
+    await reload();
+  };
+
   const onDeleteCourse = async (courseId: string) => {
     await client.deleteCourse(courseId);
-    deleteCourse(courseId);
-  };
-  const onUpdateCourse = async () => {
-    const saved = await client.updateCourse(course);
-    updateCourse(saved);
+    await reload();
   };
 
   return (
@@ -71,7 +80,7 @@ export default function Dashboard() {
       <input
         type="date"
         className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.startDate}
+        value={course.startDate?.slice(0, 10)}
         onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
         id="wd-course-start-date"
       />
@@ -93,6 +102,8 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
+            enrolledIds={enrolledIds}
+            onChange={reload}
             onEdit={() => setCourse(c)}
             onDelete={() => onDeleteCourse(c._id)}
           />
