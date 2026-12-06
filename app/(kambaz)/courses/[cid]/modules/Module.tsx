@@ -6,10 +6,12 @@ export default function Module({
   module,
   onUpdateModule,
   onRemoveModule,
+  faculty,
 }: {
   module: CourseModule;
   onUpdateModule: (module: CourseModule) => void;
   onRemoveModule: (moduleId: string) => void;
+  faculty: boolean;
 }) {
   const updateModule = useModulesStore((state) => state.updateModule);
   return (
@@ -29,7 +31,7 @@ export default function Module({
         ) : (
           <span>{module.name}</span>
         )}
-        <ModuleControlButtons moduleId={module._id} onRemoveModule={onRemoveModule} />
+        {faculty && <ModuleControlButtons moduleId={module._id} onRemoveModule={onRemoveModule} />}
       </div>
       <ul className="wd-lessons m-0 list-none p-0">
         {module.lessons?.map((lesson) => (

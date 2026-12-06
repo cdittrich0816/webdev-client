@@ -38,3 +38,6 @@ export function useAccountContext() {
   }
   return value;
 }
+
+export const canEdit = (user: User | null) =>
+  user?.role === "FACULTY" || user?.role === "ADMIN";

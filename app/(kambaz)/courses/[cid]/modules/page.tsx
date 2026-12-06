@@ -6,6 +6,7 @@ import Module from "./Module";
 import ModulesControls from "./ModulesControls";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import * as client from "../../client";
+import { canEdit, useAccountContext } from "../../../account/AccountContext";
 
 export default function Modules() {
   const { cid } = useParams();
@@ -15,6 +16,7 @@ export default function Modules() {
   const addModule = useModulesStore((state) => state.addModule);
   const deleteModule = useModulesStore((state) => state.deleteModule);
   const updateModule = useModulesStore((state) => state.updateModule);
+  const faculty = canEdit(useAccountContext().currentUser);
 
   useEffect(() => {
     const load = async () => {
@@ -40,7 +42,7 @@ export default function Modules() {
 
   return (
     <div>
-      <ModulesControls onAddModule={onAddModule} />
+      {faculty && <ModulesControls onAddModule={onAddModule} />}
       <ul id="wd-modules" className="m-0 list-none p-0">
         {modules
           .filter((module) => module.course === courseId)
@@ -50,6 +52,7 @@ export default function Modules() {
               module={module}
               onUpdateModule={onUpdateModule}
               onRemoveModule={onRemoveModule}
+              faculty={faculty}
             />
           ))}
       </ul>

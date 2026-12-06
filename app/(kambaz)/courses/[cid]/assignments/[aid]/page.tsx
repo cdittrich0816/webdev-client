@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as client from "../../../client";
+import { canEdit, useAccountContext } from "../../../../account/AccountContext";
 
 const input = "w-full rounded border border-neutral-300 px-3 py-2";
 const label = "mb-1 block font-medium";
@@ -21,6 +22,7 @@ export default function AssignmentEditor() {
   const { cid, aid } = useParams<{ cid: string; aid: string }>();
   const router = useRouter();
   const [assignment, setAssignment] = useState<Assignment | null>(null);
+  const faculty = canEdit(useAccountContext().currentUser);
 
   useEffect(() => {
     const load = async () => {
@@ -63,7 +65,12 @@ export default function AssignmentEditor() {
           id="wd-points"
           type="number"
           value={assignment.points ?? 0}
-          onChange={(e) => setAssignment({ ...assignment, points: parseInt(e.target.value) || 0 })}
+          onChange={(e) =>
+            setAssignment({
+              ...assignment,
+              points: parseInt(e.target.value) || 0,
+            })
+          }
           className={input}
         />
 
@@ -161,14 +168,16 @@ export default function AssignmentEditor() {
         >
           Cancel
         </Link>
-        <button
-          type="button"
-          id="wd-save"
-          onClick={onSave}
-          className="rounded bg-red-600 px-4 py-2 text-white"
-        >
-          Save
-        </button>
+        {faculty && (
+          <button
+            type="button"
+            id="wd-save"
+            onClick={onSave}
+            className="rounded bg-red-600 px-4 py-2 text-white"
+          >
+            Save
+          </button>
+        )}
       </div>
     </div>
   );

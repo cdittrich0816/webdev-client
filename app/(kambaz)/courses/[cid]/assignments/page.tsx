@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import * as client from "../../client";
+import { canEdit, useAccountContext } from "../../../account/AccountContext";
 
 type Assignment = {
   _id: string;
@@ -18,6 +19,7 @@ export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const faculty = canEdit(useAccountContext().currentUser);
 
   useEffect(() => {
     const load = async () => {
@@ -50,23 +52,25 @@ export default function Assignments() {
             className="rounded border py-1.5 pr-3 pl-9 text-sm"
           />
         </div>
-        <div className="flex gap-2">
-          <button
-            id="wd-add-assignment-group"
-            type="button"
-            className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
-          >
-            <FaPlus /> Group
-          </button>
-          <button
-            id="wd-add-assignment"
-            type="button"
-            onClick={onAddAssignment}
-            className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            <FaPlus /> Assignment
-          </button>
-        </div>
+        {faculty && (
+          <div className="flex gap-2">
+            <button
+              id="wd-add-assignment-group"
+              type="button"
+              className="inline-flex items-center gap-1 rounded border px-3 py-1.5 text-sm"
+            >
+              <FaPlus /> Group
+            </button>
+            <button
+              id="wd-add-assignment"
+              type="button"
+              onClick={onAddAssignment}
+              className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+            >
+              <FaPlus /> Assignment
+            </button>
+          </div>
+        )}
       </div>
       <h3
         id="wd-assignments-title"
@@ -88,7 +92,7 @@ export default function Assignments() {
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
-            onDelete={() => onDeleteAssignment(assignment._id)}
+            onDelete={faculty ? () => onDeleteAssignment(assignment._id) : undefined}
           />
         ))}
       </ul>
